@@ -1,0 +1,339 @@
+<mat-sidenav-container class="container">
+
+  <!-- ================= SIDEBAR ================= -->
+  <mat-sidenav mode="side" opened class="sidebar">
+
+    <div class="logo">
+      <img src="assets/logo.png" class="logo-icon">
+      <span class="logo-text">A&H</span>
+    </div>
+
+    <div class="menu">
+      <div class="menu-item">
+        <mat-icon>home</mat-icon>
+        <span>Dashboard</span>
+      </div>
+
+      <p class="section-title">Content</p>
+
+      <div class="menu-item active">
+        <mat-icon>folder_open</mat-icon>
+        <span>Content Upload</span>
+        <mat-icon class="expand-icon">keyboard_arrow_down</mat-icon>
+      </div>
+
+      <div class="submenu">
+        <div>Video</div>
+        <div class="selected">Audio</div>
+        <div>Image</div>
+      </div>
+
+      <div class="menu-item"><mat-icon>description</mat-icon><span>General Content</span></div>
+      <div class="menu-item"><mat-icon>play_circle_outline</mat-icon><span>Eflix</span></div>
+      <div class="menu-item"><mat-icon>headset</mat-icon><span>Solar Voice</span></div>
+      <div class="menu-item"><mat-icon>stars</mat-icon><span>Workshop</span></div>
+    </div>
+
+  </mat-sidenav>
+
+  <!-- ================= MAIN ================= -->
+  <mat-sidenav-content class="main">
+
+    <!-- ===== TOPBAR ===== -->
+    <div class="topbar">
+
+      <div></div>
+
+      <mat-form-field appearance="outline" class="top-search">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput placeholder="Search">
+      </mat-form-field>
+
+      <div class="topbar-right">
+        <mat-icon>notifications_none</mat-icon>
+
+        <div class="user-profile">
+          <mat-icon class="user-icon">person</mat-icon>
+          <div>
+            <div class="welcome">Welcome Back,</div>
+            <div class="user-name">Prakash Saravanan</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== HEADER ===== -->
+    <div class="content-header">
+
+      <h2>Content Upload</h2>
+
+      <input type="file"
+        accept="video/*"
+        (change)="onFileSelected($event)"
+        hidden
+        #fileInput>
+
+      <div class="header-actions">
+        <button mat-stroked-button>Export</button>
+        <button mat-flat-button color="primary" (click)="fileInput.click()">
+          <mat-icon>add</mat-icon>
+          Upload Video
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ================= CONTENT BOX ================= -->
+    <div class="content-box">
+
+      <!-- ===== TABS + SEARCH ===== -->
+      <div class="top-row">
+
+        <div class="content-tabs">
+          <div class="tab active">
+            <mat-icon>videocam</mat-icon> Video
+          </div>
+          <div class="tab">
+            <mat-icon>music_note</mat-icon> Audio
+          </div>
+          <div class="tab">
+            <mat-icon>image</mat-icon> Image
+          </div>
+        </div>
+
+        <div class="top-filters">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput placeholder="Search...">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="visibility-field">
+            <mat-select placeholder="Visibility"></mat-select>
+          </mat-form-field>
+        </div>
+
+      </div>
+
+      <!-- ===== FILTERS ===== -->
+      <div class="filters-bar">
+
+        <mat-form-field appearance="outline">
+          <mat-select placeholder="Tags"></mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-select placeholder="Content Type"></mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-select placeholder="Last Month"></mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <input matInput placeholder="DD/MM/YYYY">
+          <mat-icon matSuffix>calendar_today</mat-icon>
+        </mat-form-field>
+
+        <!-- SELECT MULTIPLE -->
+        <div class="select-multiple-toggle">
+          <mat-checkbox [(ngModel)]="multiSelectEnabled"></mat-checkbox>
+          <span>Select Multiple</span>
+        </div>
+
+      </div>
+
+      <!-- ===== ACTION BAR ===== -->
+      <div class="action-bar"
+        *ngIf="multiSelectEnabled && selection.selected.length > 0">
+
+        <div class="selected-count">
+          {{ selection.selected.length }} items selected
+        </div>
+
+        <div class="actions-right">
+          <button mat-button (click)="deleteSelected()">
+            <mat-icon>delete</mat-icon>
+            Delete
+          </button>
+
+          <mat-slide-toggle>Visible all</mat-slide-toggle>
+        </div>
+
+      </div>
+
+      <!-- ===== TABLE ===== -->
+      <div class="table-container">
+
+        <div class="empty-state" *ngIf="videos.length === 0">
+          <mat-icon>video_library</mat-icon>
+          <p>No videos uploaded yet</p>
+        </div>        
+
+        <table mat-table [dataSource]="videos" class="videos-table">
+
+          <!-- CHECKBOX -->
+          <ng-container matColumnDef="select">
+
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                *ngIf="multiSelectEnabled"
+                (change)="masterToggle()"
+                [checked]="selection.hasValue() && isAllSelected()">
+              </mat-checkbox>
+            </th>
+
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox
+                *ngIf="multiSelectEnabled"
+                (click)="$event.stopPropagation()"
+                (change)="selection.toggle(row)"
+                [checked]="selection.isSelected(row)">
+              </mat-checkbox>
+            </td>
+
+          </ng-container>
+
+
+          <!-- S.no Column -->
+          <ng-container matColumnDef="sno">
+            <th mat-header-cell *matHeaderCellDef>S.no</th>
+            <td mat-cell *matCellDef="let video; let i = index">
+              {{ i + 1 }}
+            </td>
+          </ng-container>
+
+          <!-- About Video Column -->
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef>About Video</th>
+
+            <td mat-cell *matCellDef="let video">
+              <div class="about-video-cell">
+
+                <img
+                  [src]="video.thumbnailUrl || 'assets/defaultThumbnail.jpg'"
+                  (error)="onImageError($event)"
+                  class="thumbnail"
+                >
+
+                <div class="video-info">
+                  <div class="video-title">{{ video.title }}</div>
+
+                  <div class="video-meta">
+                    <mat-icon>access_time</mat-icon>
+                    <span>{{ video.duration }}</span>
+
+                    <mat-icon>folder</mat-icon>
+                    <span>{{ video.category }}</span>
+                  </div>
+                </div>
+
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="tags">
+            <th mat-header-cell *matHeaderCellDef>Tags Used</th>
+            <td mat-cell *matCellDef="let video">{{ video.tags?.length }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="size">
+            <th mat-header-cell *matHeaderCellDef>Size</th>
+            <td mat-cell *matCellDef="let video">{{ (video.size/1048576).toFixed(0) }}B</td>
+          </ng-container>
+
+          <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+              
+                <td mat-cell *matCellDef="let video">
+              
+                  <!-- SHOW PROGRESS WHILE UPLOADING -->
+                  <div *ngIf="video.uploading" class="upload-progress">
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="video.uploadProgress">
+                    </mat-progress-bar>
+                  </div>
+              
+                  <!-- NORMAL STATUS -->
+                  <div class="status-toggle" *ngIf="!video.uploading">
+              
+                    <mat-slide-toggle
+                      [checked]="video.status === 'Visible'"
+                      (change)="toggleStatus(video)"
+                      color="primary">
+                    </mat-slide-toggle>
+              
+                    <span>{{ video.status }}</span>
+              
+                  </div>
+              
+                </td>
+              </ng-container>
+              
+
+          <ng-container matColumnDef="uploadedDate">
+            <th mat-header-cell *matHeaderCellDef>Uploaded Date</th>
+            <td mat-cell *matCellDef="let video">
+              {{ video.uploadedAt?.toDate() | date:'dd/MM/yyyy' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="converted">
+            <th mat-header-cell *matHeaderCellDef>Converted</th>
+            <td mat-cell *matCellDef="let video">
+              <mat-icon color="primary">
+                {{ video.converted ? 'check_circle' : 'hourglass_empty' }}
+              </mat-icon>              
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let video">
+              <button mat-icon-button (click)="editVideo(video)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="deleteVideo(video)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+          <tr mat-row
+              *matRowDef="let row; columns: displayedColumns;"
+              (click)="toggleRow(row)">
+          </tr>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION  -->
+      <div class="pagination">
+        <button mat-icon-button>
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+    
+        <button mat-button class="page-number active">1</button>
+        <button mat-button class="page-number">2</button>
+    
+        <span class="page-dots">...</span>
+    
+        <button mat-button class="page-number">24</button>
+    
+        <button mat-icon-button>
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+    
+        <span class="results-count">34 Results</span>
+      </div>
+
+    </div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

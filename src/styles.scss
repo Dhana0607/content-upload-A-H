@@ -1,0 +1,82 @@
+/* You can add global styles to this file, and also import other style files */
+/* You can add global styles to this file, and also import other style files */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+html, body {
+  height: 100%;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Material theme customization */
+.mat-mdc-form-field {
+  font-size: 14px;
+}
+
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-unelevated-button {
+  text-transform: none;
+  letter-spacing: 0.5px;
+}
+/* ===== BLUE THEME ===== */
+
+.mat-primary {
+  --mat-option-selected-state-label-text-color: #2962ff;
+  --mat-option-hover-state-layer-color: rgba(41, 98, 255, 0.08);
+}
+
+/* Slide toggle */
+.mat-mdc-slide-toggle.mat-primary {
+  --mdc-switch-selected-track-color: #2962ff;
+  --mdc-switch-selected-handle-color: #fff;
+}
+
+/* Tabs */
+.mat-mdc-tab.mdc-tab--active {
+  .mdc-tab__text-label {
+    color: #2962ff !important;
+  }
+}
+
+.mdc-tab-indicator__content--underline {
+  border-color: #2962ff !important;
+}
+
+/* Checkbox */
+.mat-mdc-checkbox.mat-primary {
+  --mdc-checkbox-selected-icon-color: #2962ff;
+  --mdc-checkbox-selected-hover-icon-color: #2962ff;
+  --mdc-checkbox-selected-focus-icon-color: #2962ff;
+}
