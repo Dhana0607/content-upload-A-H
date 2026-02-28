@@ -23,15 +23,15 @@
       </div>
 
       <div class="submenu">
-        <div>Video</div>
-        <div class="selected">Audio</div>
-        <div>Image</div>
+        <div [class.selected]="selectedTab === 'video'" (click)="onTabChange('video')">Video</div>
+        <div [class.selected]="selectedTab === 'audio'" (click)="onTabChange('audio')">Audio</div>
+        <div [class.selected]="selectedTab === 'image'" (click)="onTabChange('image')">Image</div>
       </div>
 
-      <div class="menu-item"><mat-icon>description</mat-icon><span>General Content</span></div>
-      <div class="menu-item"><mat-icon>play_circle_outline</mat-icon><span>Eflix</span></div>
-      <div class="menu-item"><mat-icon>headset</mat-icon><span>Solar Voice</span></div>
-      <div class="menu-item"><mat-icon>stars</mat-icon><span>Workshop</span></div>
+      <div class="menu-item"><mat-icon>description</mat-icon><span>General Content</span><mat-icon class="expand-icon">keyboard_arrow_down</mat-icon></div>
+      <div class="menu-item"><mat-icon>play_circle_outline</mat-icon><span>Eflix</span><mat-icon class="expand-icon">keyboard_arrow_down</mat-icon></div>
+      <div class="menu-item"><mat-icon>headset</mat-icon><span>Solar Voice</span><mat-icon class="expand-icon">keyboard_arrow_down</mat-icon></div>
+      <div class="menu-item"><mat-icon>stars</mat-icon><span>Workshop</span><mat-icon class="expand-icon">keyboard_arrow_down</mat-icon></div>
     </div>
 
   </mat-sidenav>
@@ -41,7 +41,6 @@
 
     <!-- ===== TOPBAR ===== -->
     <div class="topbar">
-
       <div></div>
 
       <mat-form-field appearance="outline" class="top-search">
@@ -60,279 +59,375 @@
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- ===== HEADER ===== -->
-    <div class="content-header">
+    <!-- ================= TABLE VIEW ================= -->
+    <div *ngIf="currentView === 'table'" class="main-layout">
 
-      <h2>Content Upload</h2>
+      <!-- ===== LEFT COLUMN ===== -->
+      <div class="main-left">
 
-      <input type="file"
-        accept="video/*"
-        (change)="onFileSelected($event)"
-        hidden
-        #fileInput>
+      <!-- ===== HEADER ===== -->
+      <div class="content-header">
+        <h2>Content Library</h2>
 
-      <div class="header-actions">
-        <button mat-stroked-button>Export</button>
-        <button mat-flat-button color="primary" (click)="fileInput.click()">
-          <mat-icon>add</mat-icon>
-          Upload Video
-        </button>
+        <input type="file"
+          accept="video/*,audio/*,image/*"
+          (change)="onFileSelected($event)"
+          hidden
+          #fileInput>
+
+        <div class="header-actions">
+          <button mat-stroked-button class="export-btn">Export</button>
+          <button mat-flat-button color="primary" class="upload-btn"
+            (click)="selectedTab === 'video' ? showAddVideoForm() : 
+                     selectedTab === 'audio' ? showAddAudioForm() : 
+                     showAddImageForm()">
+            <mat-icon>add</mat-icon>
+            Upload {{ selectedTab === 'video' ? 'Video' : selectedTab === 'audio' ? 'Audio' : 'Image' }}
+          </button>
+        </div>
       </div>
 
-    </div>
+      <!-- ===== CONTENT BOX ===== -->
+      <div class="content-box">
 
-    <!-- ================= CONTENT BOX ================= -->
-    <div class="content-box">
-
-      <!-- ===== TABS + SEARCH ===== -->
-      <div class="top-row">
-
-        <div class="content-tabs">
-          <div class="tab active">
-            <mat-icon>videocam</mat-icon> Video
+        <!-- ===== TABS + SEARCH ROW ===== -->
+        <div class="top-row">
+          <div class="content-tabs">
+            <div class="tab" [class.active]="selectedTab === 'video'" (click)="onTabChange('video')">
+              <mat-icon>videocam</mat-icon> Video
+            </div>
+            <div class="tab" [class.active]="selectedTab === 'audio'" (click)="onTabChange('audio')">
+              <mat-icon>music_note</mat-icon> Audio
+            </div>
+            <div class="tab" [class.active]="selectedTab === 'image'" (click)="onTabChange('image')">
+              <mat-icon>image</mat-icon> Image
+            </div>
           </div>
-          <div class="tab">
-            <mat-icon>music_note</mat-icon> Audio
+
+          <div class="top-filters">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput placeholder="Search..." [(ngModel)]="searchText">
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="visibility-field">
+              <mat-select placeholder="Visibility" [(ngModel)]="filterVisibility">
+                <mat-option *ngFor="let option of visibilityOptions" [value]="option">
+                  {{ option }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
           </div>
-          <div class="tab">
-            <mat-icon>image</mat-icon> Image
+        </div>
+
+        <!-- ===== FILTERS BAR ===== -->
+        <div class="filters-bar">
+
+          <!-- Tags filter button -->
+          <button class="filter-btn" [matMenuTriggerFor]="tagsMenu">
+            <span>Tags</span>
+            <mat-icon class="btn-arrow">arrow_drop_down</mat-icon>
+            <mat-icon class="btn-arrow-up">keyboard_arrow_up</mat-icon>
+          </button>
+          <mat-menu #tagsMenu="matMenu">
+            <div class="tags-menu-content" (click)="$event.stopPropagation()">
+              <mat-checkbox *ngFor="let tag of availableTags"
+                [checked]="filterTags.includes(tag)"
+                (change)="onTagToggle(tag, $event.checked)">
+                {{ tag }}
+              </mat-checkbox>
+            </div>
+          </mat-menu>
+
+          <!-- Content Type / All filter button -->
+          <button class="filter-btn" [matMenuTriggerFor]="contentTypeMenu">
+            <span>{{ filterContentType || 'All' }}</span>
+            <mat-icon class="btn-arrow">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #contentTypeMenu="matMenu">
+            <button mat-menu-item (click)="filterContentType = ''">All</button>
+            <button mat-menu-item (click)="filterContentType = 'Testimonial'">Testimonial</button>
+            <button mat-menu-item (click)="filterContentType = 'Event'">Event</button>
+            <button mat-menu-item (click)="filterContentType = 'Podcast'">Podcast</button>
+            <button mat-menu-item (click)="filterContentType = 'Course'">Course</button>
+          </mat-menu>
+
+          <!-- Last Month filter button -->
+          <button class="filter-btn" [matMenuTriggerFor]="timeMenu">
+            <span>{{ filterTime || 'Last Month' }}</span>
+            <mat-icon class="btn-arrow">arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #timeMenu="matMenu">
+            <button mat-menu-item *ngFor="let time of timeOptions" (click)="filterTime = time">{{ time }}</button>
+          </mat-menu>
+
+          <!-- Date field -->
+          <div class="date-filter-btn">
+            <input class="date-input" placeholder="DD/MM/YYYY" [(ngModel)]="filterDate">
+            <mat-icon class="date-icon">calendar_today</mat-icon>
           </div>
-        </div>
 
-        <div class="top-filters">
-          <mat-form-field appearance="outline" class="search-field">
-            <mat-icon matPrefix>search</mat-icon>
-            <input matInput placeholder="Search...">
-          </mat-form-field>
+          <!-- SELECT MULTIPLE -->
+          <div class="select-multiple-toggle">
+            <span>Select Multiple</span>
+            <mat-checkbox [(ngModel)]="multiSelectEnabled"></mat-checkbox>
+          </div>
 
-          <mat-form-field appearance="outline" class="visibility-field">
-            <mat-select placeholder="Visibility"></mat-select>
-          </mat-form-field>
-        </div>
-
-      </div>
-
-      <!-- ===== FILTERS ===== -->
-      <div class="filters-bar">
-
-        <mat-form-field appearance="outline">
-          <mat-select placeholder="Tags"></mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-select placeholder="Content Type"></mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-select placeholder="Last Month"></mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <input matInput placeholder="DD/MM/YYYY">
-          <mat-icon matSuffix>calendar_today</mat-icon>
-        </mat-form-field>
-
-        <!-- SELECT MULTIPLE -->
-        <div class="select-multiple-toggle">
-          <mat-checkbox [(ngModel)]="multiSelectEnabled"></mat-checkbox>
-          <span>Select Multiple</span>
-        </div>
-
-      </div>
-
-      <!-- ===== ACTION BAR ===== -->
-      <div class="action-bar"
-        *ngIf="multiSelectEnabled && selection.selected.length > 0">
-
-        <div class="selected-count">
-          {{ selection.selected.length }} items selected
-        </div>
-
-        <div class="actions-right">
-          <button mat-button (click)="deleteSelected()">
-            <mat-icon>delete</mat-icon>
-            Delete
+          <!-- Star icon -->
+          <button mat-icon-button class="star-btn">
+            <mat-icon>star</mat-icon>
           </button>
 
-          <mat-slide-toggle>Visible all</mat-slide-toggle>
+        </div>
+
+        <!-- ===== ACTION BAR ===== -->
+        <div class="action-bar" *ngIf="multiSelectEnabled && selection.selected.length > 0">
+          <div class="selected-count">
+            {{ selection.selected.length }} items selected
+          </div>
+          <div class="actions-right">
+            <button mat-button (click)="deleteSelected()">
+              <mat-icon>delete</mat-icon> Delete
+            </button>
+            <mat-slide-toggle>Visible all</mat-slide-toggle>
+          </div>
+        </div>
+
+        <!-- ===== TABLE ===== -->
+        <div class="table-container">
+
+          <div class="empty-state" *ngIf="filteredVideos.length === 0">
+            <mat-icon>video_library</mat-icon>
+            <p>No {{ selectedTab }}s uploaded yet</p>
+          </div>
+
+          <table mat-table [dataSource]="filteredVideos" class="videos-table">
+
+            <!-- CHECKBOX -->
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef>
+                <mat-checkbox *ngIf="multiSelectEnabled"
+                  (change)="masterToggle()"
+                  [checked]="selection.hasValue() && isAllSelected()">
+                </mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <mat-checkbox *ngIf="multiSelectEnabled"
+                  (click)="$event.stopPropagation()"
+                  (change)="selection.toggle(row)"
+                  [checked]="selection.isSelected(row)">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- S.no -->
+            <ng-container matColumnDef="sno">
+              <th mat-header-cell *matHeaderCellDef>S.no</th>
+              <td mat-cell *matCellDef="let video; let i = index">{{ i + 1 }}</td>
+            </ng-container>
+
+            <!-- About Video -->
+            <ng-container matColumnDef="title">
+              <th mat-header-cell *matHeaderCellDef>About {{ selectedTab === 'video' ? 'Video' : selectedTab === 'audio' ? 'Audio' : 'Image' }}</th>
+              <td mat-cell *matCellDef="let video">
+                <div class="about-video-cell">
+                  <img
+                    [src]="video.thumbnailUrl || 'assets/defaultThumbnail.jpg'"
+                    (error)="onImageError($event)"
+                    class="thumbnail">
+                  <div class="video-info">
+                    <div class="video-title">{{ video.title }}</div>
+                    <div class="video-meta">
+                      <mat-icon>access_time</mat-icon>
+                      <span>{{ video.duration }}</span>
+                      <mat-icon>folder</mat-icon>
+                      <span>{{ video.category }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="tags">
+              <th mat-header-cell *matHeaderCellDef>Tags Used</th>
+              <td mat-cell *matCellDef="let video">{{ video.tags?.length }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="size">
+              <th mat-header-cell *matHeaderCellDef>Size</th>
+              <td mat-cell *matCellDef="let video">{{ (video.size/1048576).toFixed(0) }}MB</td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let video">
+
+                <!-- UPLOADING -->
+                <div *ngIf="video.uploading" class="upload-progress-container">
+                  <div class="upload-status-row">
+                    <span class="upload-status-text">Uploading...</span>
+                    <span class="upload-percentage">{{ video.uploadProgress }}%</span>
+                  </div>
+                  <mat-progress-bar mode="determinate" [value]="video.uploadProgress" class="upload-progress-bar"></mat-progress-bar>
+                </div>
+
+                <!-- UPLOADED -->
+                <div class="status-toggle" *ngIf="!video.uploading">
+                  <mat-slide-toggle
+                    [checked]="video.status === 'Visible'"
+                    (change)="toggleStatus(video)"
+                    color="primary">
+                  </mat-slide-toggle>
+                  <span [class.status-visible]="video.status === 'Visible'" [class.status-hidden]="video.status !== 'Visible'">
+                    {{ video.status }}
+                  </span>
+                </div>
+
+              </td>
+            </ng-container>
+
+            <!-- Uploaded Date -->
+            <ng-container matColumnDef="uploadedDate">
+              <th mat-header-cell *matHeaderCellDef>Uploaded Date</th>
+              <td mat-cell *matCellDef="let video">
+                <span *ngIf="!video.uploading">
+                  {{ video.uploadedAt?.toDate ? (video.uploadedAt.toDate() | date:'dd/MM/yyyy') : (video.uploadedAt | date:'dd/MM/yyyy') }}
+                </span>
+                <span *ngIf="video.uploading" class="upload-placeholder">--</span>
+              </td>
+            </ng-container>
+
+            <!-- Converted -->
+            <ng-container matColumnDef="converted">
+              <th mat-header-cell *matHeaderCellDef>Converted</th>
+              <td mat-cell *matCellDef="let video">
+                <mat-icon color="primary" *ngIf="!video.uploading">
+                  {{ video.converted ? 'check_circle' : 'hourglass_empty' }}
+                </mat-icon>
+                <span *ngIf="video.uploading" class="upload-placeholder">--</span>
+              </td>
+            </ng-container>
+
+            <!-- Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Action</th>
+              <td mat-cell *matCellDef="let video">
+                <div *ngIf="!video.uploading" class="action-btns">
+                  <button mat-icon-button class="action-icon-btn edit-btn" (click)="editVideo(video)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button class="action-icon-btn delete-btn" (click)="deleteVideo(video)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+                <div *ngIf="video.uploading" class="view-draft-btn" (click)="viewDraft(video)">
+                  View Draft
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row
+                *matRowDef="let row; columns: displayedColumns;"
+                (click)="toggleRow(row)"
+                [class.uploading-row]="row.uploading">
+            </tr>
+
+          </table>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+          <button mat-icon-button class="page-arrow">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+
+          <button mat-button class="page-number">1</button>
+          <button mat-button class="page-number active">2</button>
+          <button mat-button class="page-number">3</button>
+          <button mat-button class="page-number">4</button>
+          <button mat-button class="page-number">5</button>
+          <button mat-button class="page-number">6</button>
+
+          <span class="page-dots">...</span>
+
+          <button mat-button class="page-number">24</button>
+
+          <button mat-icon-button class="page-arrow">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+
+          <span class="results-count">{{ filteredVideos.length }} Results</span>
         </div>
 
       </div>
 
-      <!-- ===== TABLE ===== -->
-      <div class="table-container">
+      </div> <!-- end main-left -->
 
-        <div class="empty-state" *ngIf="videos.length === 0">
-          <mat-icon>video_library</mat-icon>
-          <p>No videos uploaded yet</p>
-        </div>        
+      <!-- ===== RIGHT COLUMN: 3 Filter Cards (Video tab only) ===== -->
+      <div class="main-right" *ngIf="selectedTab === 'video'">
 
-        <table mat-table [dataSource]="videos" class="videos-table">
+        <!-- Tags Card -->
+        <div class="filter-card">
+          <h4>Tags</h4>
+          <div *ngFor="let tag of availableTags" class="filter-row">
+            <mat-checkbox
+              [checked]="filterTags.includes(tag)"
+              (change)="onTagToggle(tag, $event.checked)">
+              {{ tag }}
+            </mat-checkbox>
+          </div>
+        </div>
 
-          <!-- CHECKBOX -->
-          <ng-container matColumnDef="select">
+        <!-- Time Card -->
+        <div class="filter-card">
+          <h4>Time</h4>
+          <div class="filter-option"
+               *ngFor="let time of timeOptions"
+               [class.active]="filterTime === time"
+               (click)="filterTime = time">
+            {{ time }}
+          </div>
+        </div>
 
-            <th mat-header-cell *matHeaderCellDef>
-              <mat-checkbox
-                *ngIf="multiSelectEnabled"
-                (change)="masterToggle()"
-                [checked]="selection.hasValue() && isAllSelected()">
-              </mat-checkbox>
-            </th>
+        <!-- Visibility Card -->
+        <div class="filter-card">
+          <h4>Visibility</h4>
+          <div class="filter-option"
+               *ngFor="let option of visibilityOptions"
+               [class.active]="filterVisibility === option"
+               (click)="filterVisibility = option">
+            {{ option }}
+          </div>
+        </div>
 
-            <td mat-cell *matCellDef="let row">
-              <mat-checkbox
-                *ngIf="multiSelectEnabled"
-                (click)="$event.stopPropagation()"
-                (change)="selection.toggle(row)"
-                [checked]="selection.isSelected(row)">
-              </mat-checkbox>
-            </td>
-
-          </ng-container>
-
-
-          <!-- S.no Column -->
-          <ng-container matColumnDef="sno">
-            <th mat-header-cell *matHeaderCellDef>S.no</th>
-            <td mat-cell *matCellDef="let video; let i = index">
-              {{ i + 1 }}
-            </td>
-          </ng-container>
-
-          <!-- About Video Column -->
-          <ng-container matColumnDef="title">
-            <th mat-header-cell *matHeaderCellDef>About Video</th>
-
-            <td mat-cell *matCellDef="let video">
-              <div class="about-video-cell">
-
-                <img
-                  [src]="video.thumbnailUrl || 'assets/defaultThumbnail.jpg'"
-                  (error)="onImageError($event)"
-                  class="thumbnail"
-                >
-
-                <div class="video-info">
-                  <div class="video-title">{{ video.title }}</div>
-
-                  <div class="video-meta">
-                    <mat-icon>access_time</mat-icon>
-                    <span>{{ video.duration }}</span>
-
-                    <mat-icon>folder</mat-icon>
-                    <span>{{ video.category }}</span>
-                  </div>
-                </div>
-
-              </div>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="tags">
-            <th mat-header-cell *matHeaderCellDef>Tags Used</th>
-            <td mat-cell *matCellDef="let video">{{ video.tags?.length }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="size">
-            <th mat-header-cell *matHeaderCellDef>Size</th>
-            <td mat-cell *matCellDef="let video">{{ (video.size/1048576).toFixed(0) }}B</td>
-          </ng-container>
-
-          <!-- Status Column -->
-              <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Status</th>
-              
-                <td mat-cell *matCellDef="let video">
-              
-                  <!-- SHOW PROGRESS WHILE UPLOADING -->
-                  <div *ngIf="video.uploading" class="upload-progress">
-                    <mat-progress-bar
-                      mode="determinate"
-                      [value]="video.uploadProgress">
-                    </mat-progress-bar>
-                  </div>
-              
-                  <!-- NORMAL STATUS -->
-                  <div class="status-toggle" *ngIf="!video.uploading">
-              
-                    <mat-slide-toggle
-                      [checked]="video.status === 'Visible'"
-                      (change)="toggleStatus(video)"
-                      color="primary">
-                    </mat-slide-toggle>
-              
-                    <span>{{ video.status }}</span>
-              
-                  </div>
-              
-                </td>
-              </ng-container>
-              
-
-          <ng-container matColumnDef="uploadedDate">
-            <th mat-header-cell *matHeaderCellDef>Uploaded Date</th>
-            <td mat-cell *matCellDef="let video">
-              {{ video.uploadedAt?.toDate() | date:'dd/MM/yyyy' }}
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="converted">
-            <th mat-header-cell *matHeaderCellDef>Converted</th>
-            <td mat-cell *matCellDef="let video">
-              <mat-icon color="primary">
-                {{ video.converted ? 'check_circle' : 'hourglass_empty' }}
-              </mat-icon>              
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Action</th>
-            <td mat-cell *matCellDef="let video">
-              <button mat-icon-button (click)="editVideo(video)">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button (click)="deleteVideo(video)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-
-          <tr mat-row
-              *matRowDef="let row; columns: displayedColumns;"
-              (click)="toggleRow(row)">
-          </tr>
-
-        </table>
-
-      </div>
-
-      <!-- PAGINATION  -->
-      <div class="pagination">
-        <button mat-icon-button>
-          <mat-icon>chevron_left</mat-icon>
-        </button>
-    
-        <button mat-button class="page-number active">1</button>
-        <button mat-button class="page-number">2</button>
-    
-        <span class="page-dots">...</span>
-    
-        <button mat-button class="page-number">24</button>
-    
-        <button mat-icon-button>
-          <mat-icon>chevron_right</mat-icon>
-        </button>
-    
-        <span class="results-count">34 Results</span>
-      </div>
+      </div> <!-- end main-right -->
 
     </div>
+
+    <!-- ================= ADD VIDEO FORM ================= -->
+    <app-add-video-form 
+      *ngIf="currentView === 'add-video'"
+      (onCancel)="backToTable()"
+      (onSave)="onVideoAdded($event)">
+    </app-add-video-form>
+
+    <!-- ================= ADD AUDIO FORM ================= -->
+    <app-add-audio-form 
+      *ngIf="currentView === 'add-audio'"
+      (onCancel)="backToTable()"
+      (onSave)="onAudioAdded($event)">
+    </app-add-audio-form>
+
+    <!-- ================= ADD IMAGE FORM ================= -->
+    <app-add-image-form 
+      *ngIf="currentView === 'add-image'"
+      (onCancel)="backToTable()"
+      (onSave)="onImageAdded($event)">
+    </app-add-image-form>
 
   </mat-sidenav-content>
 

@@ -16,8 +16,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatChipsModule } from '@angular/material/chips';
 
 import { SelectionModel } from '@angular/cdk/collections';
+
+// Import form components
+import { AddVideoFormComponent } from './components/add-video-form/add-video-form.component';
+import { AddAudioFormComponent } from './components/add-audio-form/add-audio-form.component';
+import { AddImageFormComponent } from './components/add-image-form/add-image-form.component';
 
 @Component({
   selector: 'app-root',
@@ -36,7 +42,11 @@ import { SelectionModel } from '@angular/cdk/collections';
     MatInputModule,
     MatMenuModule,
     MatTabsModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatChipsModule,
+    AddVideoFormComponent,
+    AddAudioFormComponent,
+    AddImageFormComponent
   ],
   templateUrl: './app.html',
   styleUrls: ['./app.scss']
@@ -63,20 +73,120 @@ export class AppComponent implements OnInit {
 
   multiSelectEnabled = false;
 
+  // View state management
+  currentView: 'table' | 'add-video' | 'add-audio' | 'add-image' = 'table';
+  selectedTab: 'video' | 'audio' | 'image' = 'video';
+
+  // Filter values
+  filterTags: string[] = [];
+  filterContentType = '';
+  filterTime = '';
+  filterVisibility = '';
+  filterDate = '';
+  searchText = '';
+
+  // Available options
+  availableTags = ['Testimonial', 'Course', 'Event', 'Podcast'];
+  timeOptions = ['Last Year', 'Last Month', 'Last 7 Days', 'Before 24 Hours'];
+  visibilityOptions = ['All', 'Only Visible', 'Only Hidden'];
+
   ngOnInit(): void {
     this.videoService.getVideos().subscribe(data => {
       this.videos = data;
     });
   }
 
-  /* ================= UPLOAD ================= */
+  private simulateUpload(video: Video) {
+
+    const tempVideo: Video = {
+      ...video,
+      status: 'Uploading',
+      uploading: true,
+      uploadProgress: 0
+    };
+  
+    this.videos = [tempVideo, ...this.videos];
+    this.backToTable();
+  
+    const interval = setInterval(() => {
+  
+      if ((tempVideo.uploadProgress ?? 0) < 100) {
+        tempVideo.uploadProgress! += 10;
+      }
+  
+      if ((tempVideo.uploadProgress ?? 0) >= 100) {
+        clearInterval(interval);
+  
+        this.videoService.addVideo({
+          ...tempVideo,
+          status: 'Visible',
+          uploading: false,
+          converted: true
+        }).then(() => {
+          tempVideo.uploading = false;
+          tempVideo.status = 'Visible';
+          tempVideo.converted = true;
+        });
+  
+      }
+  
+    }, 300);
+  }
+
+  onTagToggle(tag: string, checked: boolean) {
+    if (checked) {
+      if (!this.filterTags.includes(tag)) {
+        this.filterTags.push(tag);
+      }
+    } else {
+      this.filterTags = this.filterTags.filter(t => t !== tag);
+    }
+  }
+
+  /* ================= VIEW NAVIGATION ================= */
+
+  showAddVideoForm() {
+    this.currentView = 'add-video';
+  }
+
+  showAddAudioForm() {
+    this.currentView = 'add-audio';
+  }
+
+  showAddImageForm() {
+    this.currentView = 'add-image';
+  }
+
+  backToTable() {
+    this.currentView = 'table';
+  }
+
+  onTabChange(tab: 'video' | 'audio' | 'image') {
+    this.selectedTab = tab;
+    this.backToTable();
+  }
+
+  /* ================= FORM CALLBACKS ================= */
+
+  onVideoAdded(video: Video) {
+      this.simulateUpload(video);
+  }
+
+  onAudioAdded(audio: Video) {
+      this.simulateUpload(audio);
+  }
+
+  onImageAdded(image: Video) {
+      this.simulateUpload(image);
+  }
+
+  /* ================= UPLOAD (Quick Add from Table) ================= */
 
   onFileSelected(event: any) {
-
     const file = event.target.files[0];
     if (!file) return;
 
-    // ⭐ TEMP VIDEO (shows immediately)
+    // Create temp video for immediate display
     const tempVideo: Video = {
       title: file.name,
       duration: this.getRandomDuration(),
@@ -88,42 +198,34 @@ export class AppComponent implements OnInit {
       thumbnailUrl: this.videoService.generatePlaceholderThumbnail(file.name),
       videoUrl: '',
       category: 'Upload',
-
       uploading: true,
       uploadProgress: 0
     };
 
-    // show on top
     this.videos = [tempVideo, ...this.videos];
 
-    // ⭐ SIMULATED UPLOAD
+    // Simulate upload
     const interval = setInterval(() => {
-
       if ((tempVideo.uploadProgress ?? 0) < 100) {
         tempVideo.uploadProgress = (tempVideo.uploadProgress ?? 0) + 10;
       }
 
       if ((tempVideo.uploadProgress ?? 0) >= 100) {
-
         clearInterval(interval);
 
-        // Save metadata
         this.videoService.addVideo({
           ...tempVideo,
           status: 'Visible',
           uploading: false,
           converted: true
         }).then(() => {
-
           tempVideo.uploading = false;
           tempVideo.status = 'Visible';
           tempVideo.converted = true;
-
         }).catch(err => {
           console.error('Upload save failed', err);
         });
       }
-
     }, 300);
 
     event.target.value = '';
@@ -142,9 +244,7 @@ export class AppComponent implements OnInit {
     const h = Math.floor(Math.random() * 2);
     const m = Math.floor(Math.random() * 60);
     const s = Math.floor(Math.random() * 60);
-    return `${h.toString().padStart(2,'0')}:${m
-      .toString()
-      .padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
   }
 
   private generateRandomTags(): string[] {
@@ -153,7 +253,7 @@ export class AppComponent implements OnInit {
     return tags.sort(() => 0.5 - Math.random()).slice(0, count);
   }
 
-  /* ================= TABLE ================= */
+  /* ================= TABLE OPERATIONS ================= */
 
   isAllSelected() {
     return this.selection.selected.length === this.videos.length;
@@ -212,10 +312,33 @@ export class AppComponent implements OnInit {
   toggleStatus(video: Video) {
     if (!video.id) return;
 
-    const status = video.status === 'Visible'
-      ? 'Hidden'
-      : 'Visible';
-
+    const status = video.status === 'Visible' ? 'Hidden' : 'Visible';
     this.videoService.updateVideo(video.id, { status });
+  }
+
+  /* ================= FILTERS ================= */
+
+  get filteredVideos(): Video[] {
+    return this.videos.filter(video => {
+      // Search filter
+      if (this.searchText && !video.title.toLowerCase().includes(this.searchText.toLowerCase())) {
+        return false;
+      }
+
+      // Tags filter
+      if (this.filterTags.length > 0) {
+        const hasTag = this.filterTags.some(tag => video.tags?.includes(tag));
+        if (!hasTag) return false;
+      }
+
+      // Visibility filter
+      if (this.filterVisibility === 'Only Visible' && video.status !== 'Visible') return false;
+      if (this.filterVisibility === 'Only Hidden' && video.status !== 'Hidden') return false;
+
+      // Time filter (you can implement date logic here)
+      // Content type filter (you can implement category logic here)
+
+      return true;
+    });
   }
 }

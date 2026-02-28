@@ -1,0 +1,105 @@
+<div class="form-container">
+
+  <!-- HEADER -->
+  <div class="form-header">
+    <div class="back-button" (click)="handleCancel()">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Back</span>
+    </div>
+
+    <h2>Add New Image</h2>
+
+    <div class="header-actions">
+      <button mat-stroked-button (click)="saveDraft()">Save as Draft</button>
+      <button mat-flat-button color="primary" (click)="handleSave()">Add Image</button>
+    </div>
+  </div>
+
+  <!-- FORM CONTENT -->
+  <div class="form-content">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+
+      <!-- AUDIO INFORMATION (Title field) -->
+      <div class="form-section">
+        <h3>Image Information</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input matInput [(ngModel)]="title" placeholder="Audio Title" [required]="true">
+          <mat-hint>*required</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- UPLOAD IMAGE -->
+      <div class="form-section">
+        <h3>Upload Image</h3>
+
+        <input type="file" 
+          accept="image/*" 
+          (change)="onImageSelected($event)"
+          hidden
+          #imageInput>
+
+        <div class="video-upload-area" (click)="imageInput.click()">
+          <mat-icon>cloud_upload</mat-icon>
+          <p>Drop files here or click to upload</p>
+          <span>Supports JPG, PNG up to 5MB</span>
+
+          <button mat-stroked-button color="primary">Add File</button>
+        </div>
+
+        <div class="video-info-grid" *ngIf="imageFile">
+          <div class="info-item">
+            <label>Image File Size</label>
+            <input matInput [value]="imageSize" readonly>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+
+      <!-- CONTENT TYPE -->
+      <div class="form-section">
+        <h3>Content Type</h3>
+
+        <div class="content-type-list">
+          <mat-checkbox *ngFor="let type of contentTypeOptions" 
+            [checked]="selectedContentTypes.includes(type)"
+            (change)="toggleContentType(type, $event.checked)">
+            {{ type }}
+          </mat-checkbox>
+
+          <button mat-button color="primary" class="add-content-type" (click)="addContentType()">
+            <mat-icon>add</mat-icon>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <!-- IMAGE VISIBILITY -->
+      <div class="form-section">
+        <h3>Image Visibility</h3>
+
+        <div class="visibility-toggle">
+          <mat-slide-toggle [(ngModel)]="visibleOnSite" color="primary">
+            Visible To choose the Thumbnail
+          </mat-slide-toggle>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER ACTIONS -->
+  <div class="form-footer">
+    <button mat-stroked-button (click)="handleCancel()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="handleSave()">Add Image</button>
+  </div>
+
+</div>

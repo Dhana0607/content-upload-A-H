@@ -54,6 +54,8 @@ export class VideoService {
     return deleteDoc(videoDoc);
   }
 
+  
+
   /**
    * Generate a placeholder thumbnail URL
    */

@@ -1,0 +1,186 @@
+<div class="form-container">
+
+  <!-- HEADER -->
+  <div class="form-header">
+    <div class="back-button" (click)="handleCancel()">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Back</span>
+    </div>
+
+    <h2>Add New Audio</h2>
+
+    <div class="header-actions">
+      <button mat-stroked-button (click)="saveDraft()">Save as Draft</button>
+      <button mat-flat-button color="primary" (click)="handleSave()">Add Audio</button>
+    </div>
+  </div>
+
+  <!-- FORM CONTENT -->
+  <div class="form-content">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-column">
+
+      <!-- AUDIO INFORMATION -->
+      <div class="form-section">
+        <h3>Audio Information</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input matInput [(ngModel)]="title" placeholder="Up arena Live event Delhi">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description ( Optional )</mat-label>
+          <textarea matInput [(ngModel)]="description" 
+            placeholder="Audio description" 
+            rows="3"></textarea>
+        </mat-form-field>
+      </div>
+
+      <!-- THUMBNAIL -->
+      <div class="form-section">
+        <h3>Thumbnail</h3>
+
+        <div class="upload-area">
+          <input type="file" 
+            accept="image/*" 
+            (change)="onThumbnailSelected($event)"
+            hidden
+            #thumbnailInput>
+
+          <div class="thumbnail-upload" *ngIf="!thumbnailPreview" (click)="thumbnailInput.click()">
+            <mat-icon>add_photo_alternate</mat-icon>
+            <p>Add File</p>
+            <span>Or drag and drop your 6:4 thumbnail image here</span>
+          </div>
+
+          <div class="thumbnail-preview" *ngIf="thumbnailPreview">
+            <img [src]="thumbnailPreview" alt="Thumbnail">
+            <div class="thumbnail-overlay">
+              <button mat-icon-button (click)="thumbnailInput.click()">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="pick-from-auto" *ngIf="thumbnailPreview">
+            <span>Thumbnail Preview shows here</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD AUDIO -->
+      <div class="form-section">
+        <h3>Upload Audio</h3>
+
+        <input type="file" 
+          accept="audio/*" 
+          (change)="onAudioSelected($event)"
+          hidden
+          #audioInput>
+
+        <div class="video-upload-area" (click)="audioInput.click()">
+          <mat-icon>cloud_upload</mat-icon>
+          <p>Drop files here or click to upload</p>
+          <span>Supports MP3, WAV up to 500MB</span>
+
+          <button mat-stroked-button color="primary">Add File</button>
+        </div>
+
+        <div class="video-info-grid" *ngIf="audioFile">
+          <div class="info-item">
+            <label>Audio Duration</label>
+            <input matInput [value]="audioDuration" readonly>
+          </div>
+
+          <div class="info-item">
+            <label>Audio File Size</label>
+            <input matInput [value]="audioSize" readonly>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-column">
+
+      <!-- THUMBNAIL PREVIEW (RIGHT SIDE) -->
+      <div class="thumbnail-preview-box" *ngIf="thumbnailPreview">
+        <h4>Audio Cover Upload</h4>
+        <img [src]="thumbnailPreview" alt="Preview">
+        
+        <div class="after-draft">
+          <p>After draft added</p>
+          <div class="draft-actions">
+            <mat-icon>check_circle</mat-icon>
+            <span>Draft Saved</span>
+            <button mat-flat-button color="primary">Publish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENT TYPE -->
+      <div class="form-section">
+        <h3>Content Type</h3>
+
+        <div class="content-type-list">
+          <mat-checkbox *ngFor="let type of contentTypeOptions" 
+            [checked]="selectedContentTypes.includes(type)"
+            (change)="toggleContentType(type, $event.checked)">
+            {{ type }}
+          </mat-checkbox>
+
+          <button mat-button color="primary" class="add-content-type" (click)="addContentType()">
+            <mat-icon>add</mat-icon>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <!-- TAGS -->
+      <div class="form-section">
+        <h3>Tags</h3>
+
+        <p class="helper-text">Type and press enter to add tags</p>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <input matInput 
+            [(ngModel)]="newTag" 
+            placeholder="Enter tag name"
+            (keyup.enter)="addTag()">
+        </mat-form-field>
+
+        <mat-chip-set class="tags-list">
+          <mat-chip *ngFor="let tag of tags" 
+            [removable]="true" 
+            (removed)="removeTag(tag)">
+            {{ tag }}
+            <mat-icon matChipRemove>cancel</mat-icon>
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+
+      <!-- AUDIO VISIBILITY -->
+      <div class="form-section">
+        <h3>Audio Visibility</h3>
+
+        <div class="visibility-toggle">
+          <mat-slide-toggle [(ngModel)]="visibleOnSite" color="primary">
+            Visible on site
+          </mat-slide-toggle>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER ACTIONS -->
+  <div class="form-footer">
+    <button mat-stroked-button (click)="handleCancel()">Cancel</button>
+    <button mat-flat-button color="primary" (click)="handleSave()">Add Audio</button>
+  </div>
+
+</div>

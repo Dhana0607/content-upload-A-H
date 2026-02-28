@@ -4,9 +4,32 @@
   background: #f5f5f5;
 }
 
-.header-actions button:last-child {
-  background: #2962ff !important;
-  color: #fff !important;
+.main {
+  background: #f7f7f9;
+}
+
+/* ================= MAIN LAYOUT ================= */
+.main-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 0 24px 24px;
+}
+
+.main-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-right {
+  width: 200px;
+  flex-shrink: 0;
+  margin-top: 76px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* ================== SIDEBAR ================== */
@@ -56,6 +79,7 @@
     font-size: 15px;
     font-weight: 500;
     color: rgba(255,255,255,.85);
+    cursor: pointer;
 
     mat-icon {
       font-size: 18px;
@@ -64,10 +88,16 @@
       margin-right: 10px;
     }
 
-    .expand-icon { margin-left: auto; }
+    .expand-icon {
+      margin-left: auto;
+      margin-right: 0;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
 
     &.active {
-      background: #57595a;
+      background: rgba(255,255,255,0.1);
       border-left: 3px solid #2196f3;
       color: #f7f7f7;
     }
@@ -79,19 +109,19 @@
 
     div {
       font-size: 15px;
-      padding: 4px 4px;
+      padding: 6px 8px;
+      border-radius: 4px;
       color: rgba(255,255,255,.75);
+      cursor: pointer;
 
       &.selected {
         background: #2196f3;
-        color: #f7f7f7;
+        color: #fff;
+        border-radius: 4px;
       }
     }
   }
 }
-
-/* ================== MAIN ================== */
-.main { background: #f7f7f9; }
 
 /* ================== TOPBAR ================== */
 .topbar {
@@ -165,163 +195,254 @@
 
   h2 {
     margin: 0;
-    font-size: 24px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
   }
 
   .header-actions {
     display: flex;
-    gap: 14px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .export-btn {
+    border-color: #d0d0d0;
+    color: #444;
+    font-weight: 500;
+    height: 36px;
+    padding: 0 16px;
+  }
+
+  .upload-btn {
+    background: #2962ff;
+    color: #fff;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      height: 18px;
+      width: 18px;
+      margin-right: 4px;
+    }
   }
 }
 
-/* ================== MAIN WHITE SECTION ================== */
+/* ================== WHITE CONTENT BOX ================== */
 .content-box {
   margin: 0 24px 20px;
   background: #fff;
   border-radius: 10px;
   overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
 }
 
-/* TOP ROW */
+/* ================= TOP ROW: Tabs + Search ================= */
 .top-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 14px 20px 10px;
-  border-bottom: 1px solid #eee;
+  justify-content: space-between;
+  padding: 16px 20px 0;
+  border-bottom: 1px solid #f0f0f0;
 }
 
-/* TABS */
 .content-tabs {
   display: flex;
-  gap: 32px;
+  gap: 0;
+
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: 0.2s;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &.active {
+      color: #2962ff;
+      border-bottom: 2px solid #2962ff;
+    }
+
+    &:hover:not(.active) {
+      color: #555;
+    }
+  }
 }
 
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 52px;
-  color: #777;
-  cursor: pointer;
-  position: relative;
-
-  &.active {
-    color: #2962ff;
-  }
-
-  &.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background: #2962ff;
-  }
-}
-
-/* TOP SEARCH */
 .top-filters {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-bottom: 8px;
 
-  .search-field { width: 280px; }
-  .visibility-field { width: 150px; }
-
-  ::ng-deep .mat-mdc-text-field-wrapper {
-    height: 40px !important;
+  .search-field {
+    width: 180px;
   }
 
-  ::ng-deep .mat-mdc-form-field-infix {
-    min-height: 40px !important;
-    padding: 0 12px !important;
-    display: flex;
-    align-items: center;
+  .visibility-field {
+    width: 130px;
   }
 
   ::ng-deep .mat-mdc-form-field-subscript-wrapper {
     display: none;
   }
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    height: 36px;
+  }
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    min-height: unset !important;
+  }
 }
 
-/* ===== FILTER BAR ===== */
+/* ================= FILTERS BAR ================= */
 .filters-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+}
 
-  mat-form-field {
-    width: 190px;
+/* Custom filter buttons matching the screenshot */
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: #aaa;
   }
 
-  ::ng-deep .mat-mdc-text-field-wrapper {
-    height: 40px !important;
-    border-radius: 4px !important;
-  }
-
-  ::ng-deep .mat-mdc-form-field-infix {
-    min-height: 40px !important;
-    padding: 0 12px !important;
-    display: flex;
-    align-items: center;
-  }
-
-  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-    display: none;
+  .btn-arrow, .btn-arrow-up {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #666;
   }
 }
 
-/* SELECT MULTIPLE */
+/* Tags menu content */
+.tags-menu-content {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+  gap: 6px;
+
+  mat-checkbox {
+    display: block;
+  }
+}
+
+/* Date filter button */
+.date-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  background: #fff;
+
+  .date-input {
+    border: none;
+    outline: none;
+    font-size: 13px;
+    color: #333;
+    width: 100px;
+    background: transparent;
+
+    &::placeholder {
+      color: #999;
+    }
+  }
+
+  .date-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #666;
+  }
+}
+
 .select-multiple-toggle {
-  height: 40px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 14px;
-  border: 1px solid #dcdcdc;
-  border-radius: 4px;
-  background: #fff;
+  font-size: 13px;
+  color: #555;
+  white-space: nowrap;
+}
 
-  ::ng-deep .mat-mdc-checkbox {
-    margin: 0;
-    transform: scale(0.9);
+.star-btn {
+  color: #f5c518;
+  margin-left: 2px;
+
+  mat-icon {
+    font-size: 20px;
   }
 }
 
-/* ACTION BAR */
+/* ===== ACTION BAR ===== */
 .action-bar {
-  height: 42px;
-  background: #2962ff;
-  color: #fff;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding: 0 16px;
+  padding: 10px 20px;
+  background: #f0f4ff;
+  border-bottom: 1px solid #dde6ff;
+
+  .selected-count {
+    font-size: 13px;
+    font-weight: 500;
+    color: #2962ff;
+  }
+
+  .actions-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
 }
 
-.actions-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.actions-right button {
-  height: 30px;
-  background: #fff !important;
-  color: #2962ff !important;
-  border-radius: 4px;
-  padding: 0 12px;
-}
-
-/* TABLE */
-
+/* ================= TABLE ================= */
 .table-container {
-  margin: 0;
   background: #fff;
+  overflow-x: auto;
+}
+
+.videos-table {
+  width: 100%;
 }
 
 .empty-state {
@@ -339,14 +460,26 @@
 }
 
 ::ng-deep .mat-mdc-row {
-  height: 88px !important;
+  height: 80px !important;
+}
+
+::ng-deep .mat-mdc-header-row {
+  background: #fafafa;
+}
+
+::ng-deep .mat-mdc-header-cell {
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .thumbnail {
-  width: 100px;
-  height: 56px;
+  width: 80px;
+  height: 50px;
+  border-radius: 6px;
   object-fit: cover;
-  border-radius: 4px;
 }
 
 .about-video-cell {
@@ -355,73 +488,224 @@
   gap: 12px;
 }
 
-.thumbnail {
-  width: 90px;
-  height: 50px;
-  border-radius: 4px;
-  object-fit: cover;
-}
-
 .video-info {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 .video-title {
   font-weight: 500;
   font-size: 14px;
+  color: #222;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .video-meta {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
-  color: #777;
+  font-size: 11px;
+  color: #999;
+
+  mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+  }
 }
 
-.video-meta mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
+/* ================= UPLOAD PROGRESS ================= */
+.upload-progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 160px;
+
+  .upload-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .upload-status-text {
+    font-size: 12px;
+    color: #2196f3;
+    font-weight: 500;
+  }
+
+  .upload-percentage {
+    font-size: 12px;
+    color: #666;
+    font-weight: 600;
+  }
 }
 
+.upload-progress-bar {
+  border-radius: 4px;
+  height: 4px;
+}
+
+::ng-deep .mat-mdc-progress-bar-fill::after {
+  background: linear-gradient(90deg, #2962ff, #4f7dff);
+}
+
+/* ================= STATUS TOGGLE ================= */
 .status-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
+
+  .status-visible {
+    font-size: 13px;
+    color: #4caf50;
+    font-weight: 500;
+  }
+
+  .status-hidden {
+    font-size: 13px;
+    color: #f44336;
+    font-weight: 500;
+  }
 }
 
-::ng-deep .mat-mdc-progress-bar {
-  border-radius: 6px;
-  overflow: hidden;
+/* ================= ACTION BUTTONS ================= */
+.action-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .action-icon-btn {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+
+    mat-icon {
+      font-size: 20px;
+    }
+  }
+
+  .edit-btn {
+    color: #2962ff;
+  }
+
+  .delete-btn {
+    color: #342121;
+  }
 }
 
-::ng-deep .mat-mdc-progress-bar-fill::after {
-  background: linear-gradient(
-    90deg,
-    #2962ff,
-    #4f7dff
-  );
+.view-draft-btn {
+  color: #2962ff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  white-space: nowrap;
+
+  &:hover {
+    color: #1a44cc;
+  }
 }
 
-.upload-progress {
-  width: 140px;
+.upload-placeholder {
+  color: #ccc;
+  font-size: 14px;
 }
 
+.uploading-row {
+  background: #fafbff;
+}
 
-/* PAGINATION */
+/* ================= PAGINATION ================= */
 .pagination {
   height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   border-top: 1px solid #eee;
   background: #fff;
+  padding: 0 20px;
 }
 
-.page-number.active {
-  background: #edf2ff;
-  color: #2962ff;
+.page-number {
+  min-width: 32px !important;
+  height: 32px !important;
+  line-height: 32px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #555;
+  padding: 0 8px !important;
+
+  &.active {
+    background: #edf2ff !important;
+    color: #2962ff !important;
+    font-weight: 700;
+  }
+}
+
+.page-arrow {
+  color: #777;
+
+  mat-icon {
+    font-size: 18px;
+  }
+}
+
+.page-dots {
+  color: #aaa;
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.results-count {
+  margin-left: 16px;
+  font-size: 13px;
+  color: #888;
+  font-weight: 500;
+}
+
+/* ================= FILTER CARDS (right panel) ================= */
+.filter-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #f0f0f0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+
+  h4 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .filter-row {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .filter-option {
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #555;
+    transition: 0.15s;
+
+    &:hover {
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    &.active {
+      background: #edf2ff;
+      color: #2962ff;
+      font-weight: 600;
+    }
+  }
 }
